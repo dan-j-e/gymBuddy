@@ -793,6 +793,7 @@
   /* Home: two big choices fill the screen, Settings sits small underneath */
   .home-choices { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
   .home-choice { flex: 1; min-height: 0; background: var(--card); color: var(--text); font-size: 2rem; font-weight: 600; }
+  #workout-status:not(.active) { background: var(--accent); color: var(--ink); border-color: var(--accent); }
   #workout-button.active, #workout-status.active { background: var(--bg); color: var(--accent); border-color: var(--accent); }
   .home-settings { flex-shrink: 0; align-self: center; padding: 0 24px; }
 </style>
@@ -1602,9 +1603,10 @@
   // { alertOnly: true } shows just OK, for a message.
   let confirmResolve = null;
 
-  function askConfirm(message, { ok = "OK", danger = false, alertOnly = false } = {}) {
+  function askConfirm(message, { ok = "OK", cancel = "Cancel", danger = false, alertOnly = false } = {}) {
     if (confirmResolve) confirmResolve(false);
     document.getElementById("confirm-text").textContent = message;
+    document.getElementById("confirm-cancel").textContent = cancel;
     const okButton = document.getElementById("confirm-ok");
     okButton.textContent = ok;
     okButton.classList.toggle("danger-fill", danger);
@@ -2015,18 +2017,17 @@
     return groups;
   }
 
-  // On home, the one button starts a workout, or opens the summary so far while one is running.
-  // Finishing lives on that summary screen, so it can't happen by accident.
-  // Workout on home starts one (if none is running) on the way to the splits, so there's
-  // nothing to remember before logging. Finishing lives on the summary, so it can't happen by accident.
+  // Workout on home asks to start one (if none is running) on the way to the splits, so it's
+  // hard to forget, but browsing your splits doesn't make a workout you didn't mean.
+  // Finishing lives on the summary, so it can't happen by accident.
   function startWorkout() {
     const started = updateData((d) => { d.activeWorkout = { id: `w-${Date.now().toString(36)}`, start: Date.now() }; }, false);
     if (started) showToast("Workout started");
     return started;
   }
 
-  function workoutButtonTapped() {
-    if (!loadData().activeWorkout) startWorkout();
+  async function workoutButtonTapped() {
+    if (!loadData().activeWorkout && await askConfirm("Start a workout?", { ok: "Start", cancel: "Not now" })) startWorkout();
     go("workout");
   }
 
@@ -2036,18 +2037,20 @@
     else if (startWorkout()) showScreen();
   }
 
-  async function finishWorkout() {
+  function finishWorkout() {
     const data = loadData();
     const active = data.activeWorkout;
     if (!active) return;
     const end = Date.now();
     if (workoutSets(data, active.start, end).size === 0) {
-      if (!(await askConfirm("No sets logged in this workout. End it without saving?", { ok: "End it" }))) return;
+      // Nothing logged, so nothing to keep: it's erased, and its id is remembered so a sync can't bring it back.
       const ended = updateData((d) => {
         d.deleted = [...(d.deleted || []), active.id].sort();
         delete d.activeWorkout;
       }, false);
-      if (ended) goBack(""); // back to where the workout was opened from, leaving nothing behind
+      if (!ended) return;
+      showToast("Empty workout removed");
+      goBack(""); // back to where the workout was opened from, leaving nothing behind
       return;
     }
     const saved = updateData((d) => {
@@ -2071,7 +2074,8 @@
       return;
     }
     const active = past ? null : data.activeWorkout;
-    const workout = past || (active ? { ...active, end: Date.now() } : (data.workouts || [])[(data.workouts || []).length - 1]);
+    const lastWithSets = [...(data.workouts || [])].reverse().find((done) => workoutSets(data, done.start, done.end).size > 0);
+    const workout = past || (active ? { ...active, end: Date.now() } : lastWithSets);
     const list = document.getElementById("summary-list");
     document.getElementById("summary-title").textContent = past ? workoutDay(past) : active ? "Workout so far" : "Workout done";
     document.getElementById("summary-back").dataset.go = pastId ? "workouts" : "";
@@ -2286,14 +2290,6 @@
   // Newest first: the day, how long, and how many sets. Tapping one opens its summary.
   function renderWorkoutList(data) {
     const list = document.getElementById("workout-list");
-    const workouts = [...(data.workouts || [])].sort((a, b) => b.start - a.start);
-    if (workouts.length === 0) {
-      const hint = document.createElement("p");
-      hint.className = "hint";
-      hint.textContent = "No finished workouts yet. Start one from the home screen, then tap it to finish.";
-      list.replaceChildren(hint);
-      return;
-    }
     // Every set's time, read once and sorted, so each workout's count is two quick lookups
     // instead of a pass over every set ever logged.
     const times = Object.values(data.sets).flat().map(loggedAt).sort((a, b) => a - b);
@@ -2307,8 +2303,18 @@
       }
       return low;
     };
+    const setCount = (workout) => firstAfter(workout.end + 1) - firstAfter(workout.start); // start <= time <= end, as in workoutSets
+    // A workout with no sets (say, they were all deleted later) doesn't count.
+    const workouts = (data.workouts || []).filter((workout) => setCount(workout) > 0).sort((a, b) => b.start - a.start);
+    if (workouts.length === 0) {
+      const hint = document.createElement("p");
+      hint.className = "hint";
+      hint.textContent = "No finished workouts yet. Tap Workout on the home screen to start one, and finish it from its summary.";
+      list.replaceChildren(hint);
+      return;
+    }
     list.replaceChildren(...workouts.map((workout) => {
-      const sets = firstAfter(workout.end + 1) - firstAfter(workout.start); // start <= time <= end, as in workoutSets
+      const sets = setCount(workout);
       const row = document.createElement("button");
       row.className = "edit-row";
       row.dataset.go = `summary/${workout.id}`;
