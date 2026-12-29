@@ -7,11 +7,11 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#060708">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym Buddy">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   * { box-sizing: border-box; margin: 0; }
 
@@ -139,10 +139,6 @@
   #install-go[hidden] { display: none; }
   #install-dismiss { height: 48px; background: var(--line); }
 
-  #greeting {
-    padding: 14px 8px 8px;
-    color: var(--muted);
-  }
 
   .primary {
     flex-shrink: 0;
@@ -327,7 +323,6 @@
   /* Progress fills the screen with two equal cards. Each chart is drawn to fit its card. */
   #debug-info { padding: 0 6px; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; }
   #debug-screen .back { position: relative; }
-  #workout-button { flex-shrink: 0; }
   #workout-button.active { background: none; color: var(--text); border-color: var(--text); }
   .summary-stats { padding: 0 6px 4px; font-size: 1.1rem; }
   .summary-item { flex-shrink: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; }
@@ -745,175 +740,61 @@
   .reordering > .edit-line.lifted { transition: none; position: relative; z-index: 2; }
   .edit-line.lifted > * { background: #2a2a2a; border-color: var(--text); }
 
-  /* ===== Specter look =====
-     "Ghost edition": near-black, see-through glass cards, a faint shimmer on the split cards, wide
-     headings and soft white glows. It sits on top of the Bones look, so deleting this block brings
-     the plain greys back. The three fonts are bundled in fonts/ (open-licensed) and kept by sw.js,
-     so nothing is fetched from anyone else. No backdrop blur: the page behind is near-flat black,
-     so blur would cost phone speed without showing. */
-  @font-face { font-family: "Unbounded"; src: url("fonts/unbounded.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
-  @font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
-  @font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+  /* ===== Light look =====
+     Whites and greys, blue for the main action, chosen options, charts and the Logged message,
+     red only for things that delete. System font, so there's nothing to download. It sits on top
+     of the Bones look, so deleting this block brings the dark greys back. */
   :root {
-    --bg: #060708;
-    --card: rgba(255, 255, 255, 0.035);
-    --solid-card: #0d0e11; /* for things that overlap others: popups and a row being dragged */
-    --line: rgba(255, 255, 255, 0.10);
-    --text: #eef0f4;
-    --muted: #7d838e;
-    --ink: #0b0c0f;
-    --pill: rgba(255, 255, 255, 0.04);
-    --pill-hint: #6d737d;
-    --accent: #c9d3ff; /* pale periwinkle, used sparingly */
-    --chart: #c9d3ff;
-    --danger: #ff8a9a;
-    --off: #5a5f69; /* greyed out: as bright as the Bones grey, so still visible on near-black */
-    --success: #9ff0d2; /* pale mint, from the shimmer */
-    --glow: 0 0 30px rgba(210, 225, 255, 0.35);
-    --radius: 22px;
-    --title-font: "Unbounded", -apple-system, BlinkMacSystemFont, sans-serif;
-    --body-font: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --mono-font: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --bg: #ffffff;
+    --card: #f3f4f6;
+    --solid-card: #ffffff;
+    --line: #d6d9de;
+    --text: #1c1f24;
+    --muted: #6b717b;
+    --ink: #ffffff; /* text on blue */
+    --pill: #ffffff;
+    --pill-hint: #8b919a;
+    --accent: #2563eb;
+    --chart: #2563eb;
+    --danger: #dc2626;
+    --off: #b3b8c0; /* greyed out: clearly off, still visible on white */
+    --pressed: #e4e7eb;
   }
-  body {
-    font-family: var(--body-font);
-    background:
-      radial-gradient(50% 30% at 85% 12%, rgba(160, 190, 255, 0.16), transparent 70%),
-      radial-gradient(45% 30% at 10% 70%, rgba(140, 255, 230, 0.08), transparent 70%),
-      var(--bg);
-  }
-  /* A very fine dot grain over everything, never in the way of a tap */
-  body::after {
-    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.5) 0.5px, transparent 0.6px);
-    background-size: 3px 3px; opacity: 0.12;
-  }
+  body { background: var(--bg); }
+  button:active, #bubbles .add-box:active { background: var(--pressed); }
+  input { color: var(--text); }
+  input:focus, #log-import-text:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .row, .bubble { background: var(--card); color: var(--text); }
+  .back, #reorder-toggle, .move, #install-dismiss, .delete-small, .chart-card .wide-pill, .toggle button { background: var(--bg); }
+  .edit-row small { background: var(--pressed); color: var(--text); border-color: var(--pressed); }
 
-  button, input, .chart-card, #install-hint, .summary-item { border-radius: var(--radius); border-color: var(--line); }
-  button { background: var(--card); transition: background-color 0.2s ease-out, color 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out; }
-  button:active { background: rgba(255, 255, 255, 0.09); }
-  input { background: var(--pill); color: var(--text); font-family: var(--body-font); }
-  input:focus { outline: 1px solid var(--accent); outline-offset: -1px; box-shadow: 0 0 18px rgba(201, 211, 255, 0.25); }
-
-  /* Headings: wide and heavy, with a soft glow */
-  h1 {
-    font-family: var(--title-font); font-weight: 800; font-size: clamp(1.5rem, 7.5vw, 2rem);
-    letter-spacing: -0.01em; line-height: 1.1; text-shadow: 0 0 22px rgba(200, 215, 255, 0.45);
+  /* Blue: the main action and whatever is chosen */
+  .primary, #tick, #install-go, .toggle button.chosen, #reorder-toggle.chosen, .range-row button.chosen, .tag-row button.chosen {
+    background: var(--accent); color: var(--ink); border-color: var(--accent);
   }
-  #history-title, #settings-title { font-size: clamp(1.15rem, 5.5vw, 1.5rem); }
-  #greeting { font-family: var(--mono-font); font-size: 0.9rem; }
-  #greeting::before { content: "// "; }
-
-  /* Action buttons: monospace, in caps */
-  .primary, .wide-pill, #reorder-toggle, .quiet, .metric-button, .range-row button, .confirm-buttons button,
-  #log-history, #log-delete, #install-go, .tag-row button, #toast.undo button, .chart-card summary {
-    font-family: var(--mono-font); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
-  }
-  .primary, .wide-pill { font-size: 0.9rem; }
-  #app-settings .bottom-bar .wide-pill { font-size: 0.8rem; letter-spacing: 0.04em; }
-  .chart-card summary { font-size: 0.75rem; }
-  .range-row button { font-size: 0.75rem; letter-spacing: 0.02em; }
-  .range-row button.chosen { font-size: 0.72rem; }
-  .tag-row button { font-size: 0.75rem; letter-spacing: 0.04em; }
-
-  /* Solid near-white with a glow: the main action, chosen options, and Done while reordering */
-  .primary, #tick, #install-go, .toggle button.chosen, #reorder-toggle.chosen, .range-row button.chosen,
-  .tag-row button.chosen, .edit-row small {
-    background: rgba(255, 255, 255, 0.92); color: var(--ink); border-color: transparent; box-shadow: var(--glow);
-  }
-  .edit-row small { box-shadow: none; font-family: var(--mono-font); font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; }
-  .primary:disabled, #tick:disabled, .name-editor .primary:disabled { background: var(--card); color: var(--off); border-color: var(--line); box-shadow: none; }
-  #workout-button.active { background: var(--card); color: var(--text); border-color: rgba(255, 255, 255, 0.5); box-shadow: none; }
-  .back, #reorder-toggle, .move, #install-dismiss, .delete-small, .chart-card .wide-pill, .toggle button { background: var(--card); color: var(--text); }
+  .primary:disabled, #tick:disabled, .name-editor .primary:disabled { background: var(--bg); color: var(--off); border-color: var(--line); }
   .move:disabled, #log-repeat:disabled, #log-history:disabled { color: var(--off); }
-  #purge-go:not(:disabled), #confirm-ok.danger-fill { background: var(--danger); border-color: var(--danger); color: var(--ink); box-shadow: 0 0 24px rgba(255, 138, 154, 0.3); }
+
+  /* Red: only for deleting */
   .delete, #log-delete, .settings-row.danger, .wide-pill.danger { color: var(--danger); }
+  #purge-go:not(:disabled), #confirm-ok.danger-fill { background: var(--danger); border-color: var(--danger); color: #fff; }
+  #history-list .edit-row.swipe-armed { border-color: var(--danger); color: var(--danger); }
 
-  /* Home: the split cards. Glass, a thin shimmering edge, a soft light on the right, the
-     split's number in the corner, and "ghost" names that fill in to white when pressed. */
-  .row-list { counter-reset: split; }
-  .row {
-    counter-increment: split;
-    container-type: size; /* lets the name size itself to this card, however many splits share the screen */
-    align-items: center;
-    padding: 0 52px 0 22px; /* the right side keeps clear of the split's number */
-    border-color: transparent;
-    background:
-      radial-gradient(130px 100px at 84% 58%, rgba(170, 190, 255, 0.11), transparent 70%),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
-    color: var(--text);
-    font-family: var(--title-font);
-    font-size: clamp(1.5rem, 9vw, 2.6rem);
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    overflow: hidden;
-  }
-  .row::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: conic-gradient(from 200deg, rgba(255, 255, 255, 0.05), rgba(170, 200, 255, 0.55),
-      rgba(160, 255, 230, 0.35), rgba(255, 190, 240, 0.35), rgba(255, 255, 255, 0.05));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-  }
-  .row::after {
-    content: counter(split, decimal-leading-zero);
-    position: absolute; top: 12px; right: 18px;
-    width: auto; height: auto; background: none; border-radius: 0;
-    color: var(--muted); font-family: var(--mono-font); font-size: 0.75rem; font-weight: 400; line-height: 1; letter-spacing: 0.08em;
-  }
-  .row > span {
-    min-width: 0;
-    font-size: clamp(0.9rem, min(12cqw, 34cqh), 2.6rem);
-    line-height: 1.05;
-    overflow-wrap: anywhere;
-    color: transparent;
-    background: linear-gradient(180deg, rgba(240, 244, 255, 0.95), rgba(240, 244, 255, 0.32));
-    -webkit-background-clip: text; background-clip: text;
-    transition: text-shadow 0.25s ease-out;
-  }
-  .row:active { background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02)); }
-  .row:active > span { color: #fff; text-shadow: 0 0 28px rgba(210, 225, 255, 0.7); }
-
-  /* Exercise rows and name lists use the wide face; set lists stay in the body face */
-  .bubble { background: var(--card); color: var(--text); font-family: var(--title-font); font-size: 0.95rem; font-weight: 600; letter-spacing: 0; }
-  .edit-row { font-family: var(--body-font); font-size: 1.05rem; }
-  #split-list .edit-row, #settings-list .edit-row { font-family: var(--title-font); font-size: 0.95rem; font-weight: 600; }
-  #split-list .edit-row { font-weight: 700; }
-  .today-count, .set-date, .chart-card svg text, .chart-title, .settings-heading, #summary-stats { font-family: var(--mono-font); }
-  .today-count { font-size: 0.72rem; letter-spacing: 0.04em; }
-  .set-date { font-size: 0.8rem; }
-  #bubbles .add-box { border: 1px dashed rgba(255, 255, 255, 0.28); font-family: var(--mono-font); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
-  #bubbles .add-box:active { background: rgba(255, 255, 255, 0.06); }
-  .edit-line.lifted > * { background: var(--solid-card); border-color: rgba(255, 255, 255, 0.5); box-shadow: var(--glow); }
-
-  /* Settings */
-  .settings-heading { color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-shadow: 0 0 14px rgba(201, 211, 255, 0.45); }
-  .settings-row { background: var(--card); }
-
-  /* Progress */
-  .chart-card { background: var(--card); }
-  .chart-title { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
-  .hero-figure { font-family: var(--title-font); font-weight: 300; font-size: 2.4rem; }
-  .chart-card svg text { font-size: 10px; }
-  .chart-card svg path, .chart-card svg polyline { filter: drop-shadow(0 0 5px rgba(200, 220, 255, 0.5)); }
-  .chart-card svg circle { fill: #fff; stroke: var(--bg); }
-
-  /* Popups and messages */
-  dialog { background: var(--solid-card); border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 0 40px rgba(0, 0, 0, 0.6); }
-  dialog::backdrop { background: rgba(2, 3, 4, 0.7); }
-  #toast { background: rgba(255, 255, 255, 0.95); color: var(--ink); border-radius: var(--radius); font-family: var(--mono-font); font-size: 0.85rem; font-weight: 500; letter-spacing: 0.03em; box-shadow: var(--glow); }
-  #toast.success { background: var(--success); border-color: var(--success); color: var(--ink); box-shadow: 0 0 30px rgba(159, 240, 210, 0.4); }
-  #toast.undo button { background: var(--ink); color: var(--text); border-color: var(--ink); }
-
-  /* Screens sit above the grain */
-  .screen { position: relative; z-index: 1; }
-
-  @media (prefers-reduced-motion: reduce) {
-    button, .row > span { transition: none; }
-  }
+  .edit-line.lifted > * { background: var(--bg); border-color: var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); }
+  .settings-heading { color: var(--muted); }
+  dialog { background: var(--solid-card); box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18); }
+  dialog::backdrop { background: rgba(20, 24, 31, 0.35); }
+  #toast { background: var(--text); color: var(--bg); border-color: var(--text); }
+  #toast.success { background: var(--accent); border-color: var(--accent); color: #fff; } /* logged */
+  #toast.undo button { background: var(--bg); color: var(--text); border-color: var(--bg); }
+  .chart-card svg circle { stroke: var(--card); }
   .edit-line.lifted .grip { cursor: grabbing; }
+
+  /* Home: two big choices fill the screen, Settings sits small underneath */
+  .home-choices { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+  .home-choice { flex: 1; min-height: 0; background: var(--card); color: var(--text); font-size: 2rem; font-weight: 600; }
+  #workout-button.active, #workout-status.active { background: var(--bg); color: var(--accent); border-color: var(--accent); }
+  .home-settings { flex-shrink: 0; align-self: center; padding: 0 24px; }
 </style>
 </head>
 <body>
@@ -951,18 +832,24 @@
 </main>
 
 <main id="landing" class="screen" hidden>
-  <p id="greeting"></p>
   <p id="sync-status" class="hint" hidden></p>
   <div id="install-hint" hidden>
     <p id="install-text" class="hint"></p>
     <button id="install-go" class="wide-pill" hidden>Install</button>
     <button id="install-dismiss" class="move" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
+  <div class="home-choices">
+    <button id="workout-button" class="home-choice">Workout</button>
+    <button class="home-choice" data-go="progress">Progress</button>
+  </div>
+  <button class="quiet home-settings" data-go="settings">Settings</button>
+</main>
+
+<main id="splits-screen" class="screen" hidden>
   <div id="split-rows" class="row-list"></div>
-  <button id="workout-button" class="primary">Start workout</button>
   <div class="bottom-bar">
-    <button class="wide-pill" data-go="progress">Progress</button>
-    <button class="wide-pill" data-go="settings">Settings</button>
+    <button class="back" data-go="" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button id="workout-status" class="wide-pill">Start workout</button>
   </div>
 </main>
 
@@ -971,9 +858,17 @@
   <div id="progress-area"></div>
   <div class="bottom-bar">
     <button class="back" data-go="" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
-    <button class="wide-pill" data-go="workouts">Past workouts</button>
+    <button class="wide-pill" data-go="workouts">Workouts</button>
     <button class="wide-pill" data-go="pbs">PBs</button>
+    <button id="archive-link" class="wide-pill" data-go="archive" hidden>Archive</button>
   </div>
+</main>
+
+<main id="archive-screen" class="screen" hidden>
+  <h1 id="archive-title">Archive</h1>
+  <p id="archive-stats" class="summary-stats"></p>
+  <div id="archive-list" class="scroll-area"></div>
+  <button id="archive-back" class="back" data-go="progress" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
 </main>
 
 <main id="pbs" class="screen" hidden>
@@ -1013,6 +908,11 @@
       <p class="hint">Tap a split to rename it, or drag its handle to reorder.</p>
       <div id="split-list" class="edit-list"></div>
       <button id="add-split" class="settings-row no-arrow" data-add-split>+ Add split</button>
+    </section>
+    <section>
+      <h2 class="settings-heading">Archive</h2>
+      <button id="start-fresh" class="settings-row">Archive and start fresh</button>
+      <p class="hint">Puts your splits, exercises and their logged sets in the archive, then sets up new splits. Past workouts, kg moved and weigh-ins stay. See archives under Progress.</p>
     </section>
     <section>
       <h2 class="settings-heading">Backup</h2>
@@ -1056,7 +956,7 @@
   </div>
   <div id="bubbles"></div>
   <div class="bottom-bar">
-    <button class="back" data-go="" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button class="back" data-go="workout" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
     <button id="settings-link" class="wide-pill">Edit exercises</button>
   </div>
 </main>
@@ -1276,7 +1176,25 @@
   const API_KEY = "AIzaSyDuTO0RnC3kb_Ik1TcG0dj6L8qcv0sCoJA";
   const SYNC_TIMEOUT_MS = 10000;
 
+  // Turning the saved text back into data is the slowest thing the app does, and it grows with
+  // every set, so the result is kept and reused until the saved text changes (here or in another tab).
+  // That copy is shared: only read it. Code that changes data starts from loadDataCopy() instead,
+  // which is what updateData() does.
+  let cachedText = null;
+  let cachedData = null;
+
   function loadData() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return migrateOldData();
+    if (saved !== cachedText) {
+      cachedData = JSON.parse(saved);
+      cachedText = saved;
+    }
+    return cachedData;
+  }
+
+  // A private copy that's safe to change and then save.
+  function loadDataCopy() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : migrateOldData();
   }
@@ -1340,6 +1258,20 @@
     if (Object.keys(data.kinds).length === 0) delete data.kinds;
   }
 
+  // Archiving is a clean slate without moving anything: it keeps a copy of the splits and the
+  // moment it happened, and from then on only sets logged after the newest archive are "live".
+  // History, PBs, hints and today's counts use live sets; past workouts, kg moved and weigh-ins
+  // still use everything. Nothing moves, so syncing between phones works exactly as before.
+  function liveSince(data) {
+    return Math.max(0, ...(data.archives || []).map((archive) => archive.at));
+  }
+
+  function liveSets(data, name) {
+    const sets = data.sets[name] || [];
+    const since = liveSince(data);
+    return since ? sets.filter((set) => loggedAt(set) >= since) : sets;
+  }
+
   function exerciseExists(data, name) {
     return Boolean(data.sets[name]) || data.splits.some((split) => split.exercises.includes(name));
   }
@@ -1360,13 +1292,13 @@
   // changesSetup marks edits to splits and exercises, so the newest version wins between phones.
   function updateData(change, changesSetup = true) {
     try {
-      const data = loadData();
+      const data = loadDataCopy();
       change(data);
       if (changesSetup) markSetupChanged(data);
       saveData(data);
       localWrites++;
       localStorage.setItem(UNSYNCED_KEY, "1");
-      syncNow();
+      syncSoon();
       return true;
     } catch {
       showToast("Couldn't save. Try again.");
@@ -1516,6 +1448,8 @@
     }
 
     const merged = { ...winner, sets };
+    const archives = new Map([...(local.archives || []), ...(remote.archives || [])].map((archive) => [archive.id, archive]));
+    if (archives.size > 0) merged.archives = [...archives.values()].sort((a, b) => a.at - b.at);
     if (deleted.length > 0) merged.deleted = deleted;
 
     // Body weights merge the same way as sets.
@@ -1548,8 +1482,26 @@
   let syncRetryTimer;
   const SYNC_RETRY_MS = 60000;
 
+  // Changes are backed up 3 seconds after the last one, so a run of sets sends the whole profile
+  // once instead of once per tap. That matters on weak gym signal. The phone's copy is already
+  // saved by then; going into the background sends straight away (see visibilitychange).
+  const SYNC_DELAY_MS = 3000;
+  let syncDelayTimer = null;
+
+  function syncSoon() {
+    clearTimeout(syncDelayTimer);
+    syncDelayTimer = setTimeout(syncNow, SYNC_DELAY_MS);
+  }
+
+  // Sends now if a change is still waiting for its delay.
+  function syncIfWaiting() {
+    if (syncDelayTimer !== null) syncNow();
+  }
+
   // Brings the phone and the online copy into line, then says if anything is still waiting.
   async function syncNow() {
+    clearTimeout(syncDelayTimer); // this sync covers any change still waiting
+    syncDelayTimer = null;
     if (syncing) {
       syncAgain = true;
       return;
@@ -1586,7 +1538,7 @@
 
     const userId = before.userId || await ensureUserId(before.nickname);
     const remote = await fetchProfile(userId);
-    const current = loadData(); // re-read: a set may have been logged during the wait
+    const current = loadDataCopy(); // re-read: a set may have been logged during the wait
     if (!current.splits) return;
     current.userId = userId;
 
@@ -1618,7 +1570,7 @@
       const newId = newUserId();
       userId = await claimNickname(nickname, newId);
     }
-    const data = loadData();
+    const data = loadDataCopy();
     data.userId = userId;
     saveData(data);
     return userId;
@@ -1643,7 +1595,7 @@
   }
 
   function popupOpen() {
-    return [logDialog, tagEditor, editor, splitEditor, nicknameEditor, bodyEditor, purgeEditor, confirmBox].some((dialog) => dialog.open);
+    return [logDialog, tagEditor, editor, splitEditor, nicknameEditor, bodyEditor, logImport, purgeEditor, confirmBox].some((dialog) => dialog.open);
   }
 
   // The app's own yes/no box, matching its look. Resolves true for OK, false for anything else.
@@ -1756,10 +1708,15 @@
     document.getElementById(id).querySelectorAll(SCROLLING_LISTS).forEach((list) => { list.scrollTop = 0; });
   }
 
+  // Home is just two choices, Workout and Progress, with Settings small underneath.
   function renderLanding(data) {
     renderWorkoutButton(data);
-    document.getElementById("greeting").textContent = `Hi, ${data.nickname}!`;
     updateSyncStatus();
+  }
+
+  // Workout's screen: one card per split, and the running workout along the bottom.
+  function renderSplits(data) {
+    renderWorkoutButton(data);
     splitRows.replaceChildren(...data.splits.map((split, i) => {
       const row = document.createElement("button");
       row.className = "row";
@@ -1794,6 +1751,7 @@
       bubbles.replaceChildren(add);
       return;
     }
+    const todayDate = todayLocal();
     bubbles.replaceChildren(...split.exercises.map((name, i) => {
       const bubble = document.createElement("button");
       bubble.className = "bubble";
@@ -1803,7 +1761,7 @@
       if (!reordering) {
         bubble.dataset.exercise = name;
         // What's done today, at a glance mid-workout.
-        const today = (data.sets[name] || []).filter((set) => set.date === todayLocal()).length;
+        const today = liveSets(data, name).filter((set) => set.date === todayDate).length;
         if (today) {
           const count = document.createElement("small");
           count.className = "today-count";
@@ -1975,7 +1933,7 @@
   function renderHistory(data, name, index) {
     document.getElementById("history-title").textContent = name;
     document.getElementById("history-back").dataset.go = index;
-    const allSets = data.sets[name] || [];
+    const allSets = liveSets(data, name);
     // With tagged sets, chips pick one variation; the chart and list show only that one.
     const groups = [...new Set(allSets.map((set) => set.tag || ""))];
     if (historyTagFor !== name || !groups.includes(historyTag)) {
@@ -2034,11 +1992,16 @@
     return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
   }
 
+  // Home's Workout button, and the bar under the splits, both show a running workout's time.
   function renderWorkoutButton(data = loadData()) {
-    const button = document.getElementById("workout-button");
     const active = data.activeWorkout;
-    button.classList.toggle("active", Boolean(active));
-    button.textContent = active ? `Workout · ${workoutLength(active.start)}` : "Start workout";
+    const time = active ? `Workout · ${workoutLength(active.start)}` : null;
+    const home = document.getElementById("workout-button");
+    home.classList.toggle("active", Boolean(active));
+    home.textContent = time || "Workout";
+    const status = document.getElementById("workout-status");
+    status.classList.toggle("active", Boolean(active));
+    status.textContent = time || "Start workout";
   }
 
   // Every set logged between two times, grouped by exercise in the order each was first done.
@@ -2054,15 +2017,23 @@
 
   // On home, the one button starts a workout, or opens the summary so far while one is running.
   // Finishing lives on that summary screen, so it can't happen by accident.
+  // Workout on home starts one (if none is running) on the way to the splits, so there's
+  // nothing to remember before logging. Finishing lives on the summary, so it can't happen by accident.
+  function startWorkout() {
+    const started = updateData((d) => { d.activeWorkout = { id: `w-${Date.now().toString(36)}`, start: Date.now() }; }, false);
+    if (started) showToast("Workout started");
+    return started;
+  }
+
   function workoutButtonTapped() {
-    if (loadData().activeWorkout) {
-      go("summary");
-      return;
-    }
-    if (updateData((d) => { d.activeWorkout = { id: `w-${Date.now().toString(36)}`, start: Date.now() }; }, false)) {
-      showToast("Workout started");
-      showScreen();
-    }
+    if (!loadData().activeWorkout) startWorkout();
+    go("workout");
+  }
+
+  // Under the splits: the running workout opens its summary, or a new one can be started there.
+  function workoutStatusTapped() {
+    if (loadData().activeWorkout) go("summary");
+    else if (startWorkout()) showScreen();
   }
 
   async function finishWorkout() {
@@ -2174,9 +2145,10 @@
     const rows = [];
     for (const name of Object.keys(data.sets).sort()) {
       const kind = exerciseKind(data, name);
-      const tags = [...new Set(data.sets[name].map((set) => set.tag || ""))].sort();
+      const sets = liveSets(data, name);
+      const tags = [...new Set(sets.map((set) => set.tag || ""))].sort();
       for (const tag of tags) {
-        const best = bestSet(data.sets[name], kind, tag);
+        const best = bestSet(sets, kind, tag);
         if (best) rows.push({ name, tag, kind, best });
       }
     }
@@ -2218,6 +2190,91 @@
     historyTagFor = decodeURIComponent(row.dataset.go.split("/history/")[1]);
   }, true);
 
+  // Archives, newest first. One opens to what it held: its splits, and each exercise's
+  // sets and best from before it was made. Read-only.
+  function archivedSets(data, archive) {
+    const list = data.archives || [];
+    const index = list.findIndex((other) => other.id === archive.id);
+    const from = index > 0 ? list[index - 1].at : 0;
+    const byName = new Map();
+    for (const [name, sets] of Object.entries(data.sets)) {
+      const inside = sets.filter((set) => loggedAt(set) >= from && loggedAt(set) < archive.at);
+      if (inside.length) byName.set(name, inside);
+    }
+    return byName;
+  }
+
+  function archiveRow(data, archive) {
+    const row = document.createElement("button");
+    row.className = "edit-row";
+    row.dataset.go = `archive/${archive.id}`;
+    const label = document.createElement("span");
+    label.textContent = `Archived ${workoutDay({ start: archive.at })}`;
+    const detail = document.createElement("small");
+    detail.className = "set-date";
+    const sets = [...archivedSets(data, archive).values()].flat().length;
+    detail.textContent = `${countText(archive.splits.length, "split")} · ${countText(sets, "set")}`;
+    label.append(detail);
+    row.append(label);
+    return row;
+  }
+
+  // An exercise's best set in an archive, by the kind it had then, any tag.
+  function archivedBest(archive, name, sets) {
+    const kind = archive.cardio.includes(name) ? "cardio" : (archive.kinds && archive.kinds[name]) || "strength";
+    let best = null;
+    for (const set of sets) {
+      const score = pbScore(set, kind);
+      if (score && (!best || isBetter(score, pbScore(best, kind)))) best = set;
+    }
+    return best;
+  }
+
+  function renderArchive(data, id = "") {
+    const title = document.getElementById("archive-title");
+    const stats = document.getElementById("archive-stats");
+    const list = document.getElementById("archive-list");
+    const back = document.getElementById("archive-back");
+    if (!id) {
+      const archives = [...(data.archives || [])].sort((a, b) => b.at - a.at);
+      title.textContent = "Archive";
+      back.dataset.go = "progress";
+      stats.textContent = archives.length ? "Tap one to see what it held." : "Nothing archived yet. Archive and start fresh is in Settings.";
+      list.replaceChildren(...archives.map((archive) => archiveRow(data, archive)));
+      return;
+    }
+    back.dataset.go = "archive";
+    const archive = (data.archives || []).find((other) => other.id === id);
+    if (!archive) {
+      title.textContent = "Archive not found";
+      stats.textContent = "";
+      list.replaceChildren();
+      return;
+    }
+    title.textContent = `Archived ${workoutDay({ start: archive.at })}`;
+    const byName = archivedSets(data, archive);
+    stats.textContent = countText([...byName.values()].flat().length, "set");
+    const inSplits = new Set(archive.splits.flatMap((split) => split.exercises));
+    const others = [...byName.keys()].filter((name) => !inSplits.has(name)).sort();
+    const groups = [...archive.splits.map((split) => [split.name, split.exercises]), ...(others.length ? [["Not in a split", others]] : [])];
+    list.replaceChildren(...groups.map(([heading, names]) => {
+      const item = document.createElement("div");
+      item.className = "summary-item";
+      const h2 = document.createElement("h2");
+      h2.textContent = heading;
+      const detail = document.createElement("p");
+      detail.style.whiteSpace = "pre-line";
+      detail.textContent = names.length === 0 ? "No exercises" : names.map((name) => {
+        const sets = byName.get(name) || [];
+        if (sets.length === 0) return `${name}: nothing logged`;
+        const best = archivedBest(archive, name, sets);
+        return `${name}: ${countText(sets.length, "set")}${best ? `, best ${describeSet(best)}` : ""}`;
+      }).join("\n");
+      item.append(h2, detail);
+      return item;
+    }));
+  }
+
   // "Thu 12 Nov", plus the year if it isn't this one.
   function workoutDay(workout) {
     const start = new Date(workout.start);
@@ -2237,8 +2294,21 @@
       list.replaceChildren(hint);
       return;
     }
+    // Every set's time, read once and sorted, so each workout's count is two quick lookups
+    // instead of a pass over every set ever logged.
+    const times = Object.values(data.sets).flat().map(loggedAt).sort((a, b) => a - b);
+    const firstAfter = (time) => { // how many sets were logged before `time`
+      let low = 0;
+      let high = times.length;
+      while (low < high) {
+        const middle = (low + high) >> 1;
+        if (times[middle] < time) low = middle + 1;
+        else high = middle;
+      }
+      return low;
+    };
     list.replaceChildren(...workouts.map((workout) => {
-      const sets = [...workoutSets(data, workout.start, workout.end).values()].flat().length;
+      const sets = firstAfter(workout.end + 1) - firstAfter(workout.start); // start <= time <= end, as in workoutSets
       const row = document.createElement("button");
       row.className = "edit-row";
       row.dataset.go = `summary/${workout.id}`;
@@ -2255,9 +2325,10 @@
   }
 
   document.getElementById("workout-button").addEventListener("click", workoutButtonTapped);
+  document.getElementById("workout-status").addEventListener("click", workoutStatusTapped);
   document.getElementById("finish-workout").addEventListener("click", finishWorkout);
   setInterval(() => {
-    if (!document.getElementById("landing").hidden) renderWorkoutButton();
+    if (!document.getElementById("landing").hidden || !document.getElementById("splits-screen").hidden) renderWorkoutButton();
     if (!document.getElementById("summary").hidden && loadData().activeWorkout) renderSummary(loadData());
   }, 30000);
 
@@ -2393,21 +2464,27 @@
   }
 
   // Every value also available as plain rows, so nothing depends on reading the chart.
-  function chartTable(rows) {
+  // The rows are only built the first time it's opened: years of imported weigh-ins would
+  // otherwise be thousands of rows rebuilt on every visit, mostly never looked at.
+  function chartTable(makeRows) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     summary.textContent = "Show numbers";
-    const table = document.createElement("table");
-    table.className = "chart-table";
-    for (const cells of rows) {
-      const row = table.insertRow();
-      for (const cell of cells) {
-        const td = row.insertCell();
-        if (cell instanceof Node) td.append(cell);
-        else td.textContent = cell;
+    details.append(summary);
+    details.addEventListener("toggle", () => {
+      if (!details.open || details.querySelector("table")) return;
+      const table = document.createElement("table");
+      table.className = "chart-table";
+      for (const cells of makeRows()) {
+        const row = table.insertRow();
+        for (const cell of cells) {
+          const td = row.insertCell();
+          if (cell instanceof Node) td.append(cell);
+          else td.textContent = cell;
+        }
       }
-    }
-    details.append(summary, table);
+      details.append(table);
+    });
     return details;
   }
 
@@ -2552,7 +2629,7 @@
       return { date, value: Math.round(volume.get(date) || 0) };
     });
     const readout = chartReadout(`Last ${VOLUME_DAYS} days. Tap a day. Weighted sets only.`);
-    const rows = days.filter((day) => day.value > 0).reverse().map((day) => [formatDate(day.date), `${day.value.toLocaleString()} kg`]);
+    const rows = () => days.filter((day) => day.value > 0).reverse().map((day) => [formatDate(day.date), `${day.value.toLocaleString()} kg`]);
     card.append(readout, chartTable(rows));
 
     card.draw = () => drawInSlot(slot, () => {
@@ -2630,7 +2707,7 @@
       card.append(line, slot, readoutSpace);
     }
     if (entries.length > 0) {
-      card.append(chartTable([...entries].reverse().map((entry) => {
+      card.append(chartTable(() => [...entries].reverse().map((entry) => {
         const remove = document.createElement("button");
         remove.className = "move delete delete-small";
         remove.append(icon("close"));
@@ -2746,6 +2823,7 @@
     splitEditor.close();
     nicknameEditor.close();
     bodyEditor.close();
+    logImport.close();
     purgeEditor.close();
     if (confirmBox.open) confirmBox.close();
 
@@ -2761,8 +2839,8 @@
       setupBack.dataset.go = "name";
       setupBack.hidden = hasSets;
       showOnly("setup-screen");
-    } else if (route === "setup") {
-      setupBack.dataset.go = "settings"; // redoing setup: the current splits stay until Done
+    } else if (route === "setup" || route === "fresh") {
+      setupBack.dataset.go = "settings"; // redoing setup or starting fresh: the current splits stay until Done
       setupBack.hidden = false;
       showOnly("setup-screen");
     } else if (split) {
@@ -2798,7 +2876,14 @@
     } else if (route === "workouts") {
       renderWorkoutList(data);
       showOnly("workouts");
+    } else if (route === "workout") {
+      renderSplits(data);
+      showOnly("splits-screen");
+    } else if (route === "archive" || route.startsWith("archive/")) {
+      renderArchive(data, route.slice("archive/".length));
+      showOnly("archive-screen");
     } else if (route === "progress") {
+      document.getElementById("archive-link").hidden = !(data.archives || []).length;
       showOnly("progress");
       renderProgress(data);
     } else {
@@ -2831,8 +2916,26 @@
       `back button bottom: ${Math.round(back.bottom)}`,
       `device pixels: ${devicePixelRatio}`,
       `status bar: ${document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content}`,
+      ...profileSizeLines(),
     ];
     document.getElementById("debug-info").textContent = lines.join("\n");
+  }
+
+  // How full this phone's profile is. It goes online as one Firebase record, which can't pass
+  // 1 MiB; past that, backups fail. Counted in UTF-8 bytes, the way Firebase counts them.
+  const RECORD_LIMIT_BYTES = 1024 * 1024;
+
+  function profileSizeLines() {
+    const text = localStorage.getItem(STORAGE_KEY);
+    if (!text) return ["profile: nothing saved yet"];
+    const bytes = new Blob([text]).size;
+    const data = loadData();
+    const sets = Object.values(data.sets).flat().length;
+    const percent = ((bytes / RECORD_LIMIT_BYTES) * 100).toFixed(1);
+    return [
+      `profile: ${Math.ceil(bytes / 1024).toLocaleString()} KB of 1,024 KB (${percent}%)`,
+      `  ${sets.toLocaleString()} sets, ${(data.body || []).length.toLocaleString()} weigh-ins, ${(data.deleted || []).length.toLocaleString()} deleted ids`,
+    ];
   }
 
   let headingTaps = [];
@@ -3008,7 +3111,8 @@
     } else if (!adding) {
       hint = "Renames it in every split.";
     } else if (exerciseExists(data, name)) {
-      hint = "Already exists, so it keeps its logged sets.";
+      const archivedOnly = liveSets(data, name).length === 0 && !data.splits.some((split) => split.exercises.includes(name));
+      hint = archivedOnly ? "Used before the archive, so it keeps its type." : "Already exists, so it keeps its logged sets.";
       setEditorType(exerciseKind(data, name));
     }
     editorHint.textContent = hint;
@@ -3137,7 +3241,7 @@
   // Fills the popup for an exercise: fresh to log a new set, or with a past set to edit.
   function prepareLog(exercise, setToEdit = null) {
     const data = loadData();
-    const pastSets = data.sets[exercise] || [];
+    const pastSets = liveSets(data, exercise);
     const lastSet = pastSets[pastSets.length - 1] || {};
     const kind = setToEdit ? setKind(setToEdit) : exerciseKind(data, exercise);
     currentExercise = exercise;
@@ -3176,7 +3280,7 @@
   // The newest set to compare with: same kind and same tag, since a variation is only
   // compared with itself.
   function lastSetLike(exercise) {
-    const pastSets = loadData().sets[exercise] || [];
+    const pastSets = liveSets(loadData(), exercise);
     for (let i = pastSets.length - 1; i >= 0; i--) {
       const set = pastSets[i];
       if (setKind(set) === currentKind && (set.tag || "") === currentTag) return set;
@@ -3332,7 +3436,7 @@
     if (note) set.note = note;
 
     // A PB needs something to beat: the first set of a kind and tag is just logged.
-    const before = bestSet(loadData().sets[currentExercise] || [], currentKind, set.tag || "");
+    const before = bestSet(liveSets(loadData(), currentExercise), currentKind, set.tag || "");
     const beatsBest = Boolean(before) && pbScore(set, currentKind) && isBetter(pbScore(set, currentKind), pbScore(before, currentKind));
     const saved = updateData((data) => {
       data.sets[currentExercise] = data.sets[currentExercise] || [];
@@ -3517,15 +3621,26 @@
     event.preventDefault();
     const names = customSplitNames();
     if (!names) return;
-    if (loadData().splits && !(await askConfirm("Replace your splits? Exercise lists reset, but logged sets are kept.", { ok: "Replace" }))) return;
+    const fresh = location.hash === "#fresh";
+    const question = fresh
+      ? "Archive your splits and logged sets, and start with these? Past workouts, kg moved and weigh-ins stay. The archive is under Progress."
+      : "Replace your splits? Exercise lists reset, but logged sets are kept.";
+    if (loadData().splits && !(await askConfirm(question, { ok: fresh ? "Archive" : "Replace" }))) return;
     const splits = names.map((name) => ({ name, exercises: startingExercises(name, names.length) }));
     const saved = updateData((data) => {
+      if (fresh && data.splits) {
+        const at = Math.max(Date.now(), liveSince(data) + 1);
+        const archive = { id: `a-${at.toString(36)}`, at, splits: data.splits, cardio: data.cardio };
+        if (data.kinds) archive.kinds = data.kinds;
+        data.archives = [...(data.archives || []), archive];
+      }
       data.splits = splits;
       splits.forEach((split) => split.exercises.forEach((name) => forgetRename(data, name)));
       // Starting exercises come with their type, even if an earlier treadmill was renamed.
       if (splits.some((split) => split.exercises.includes(cleanName(TREADMILL)))) setExerciseType(data, cleanName(TREADMILL), "cardio");
     });
     if (!saved) return;
+    if (fresh) showToast("Archived. Fresh start");
     resetSetup(); // so swiping back later doesn't show the old answers
     replaceRoute(""); // setup is finished with, so the back swipe can't reopen it
   });
@@ -3903,6 +4018,11 @@
     go("setup");
   });
 
+  document.getElementById("start-fresh").addEventListener("click", () => {
+    resetSetup();
+    go("fresh");
+  });
+
   reorderToggle.addEventListener("click", () => {
     reordering = !reordering;
     showScreen();
@@ -4085,7 +4205,7 @@
   });
 
   // Tapping outside a popup closes it without saving.
-  for (const dialog of [logDialog, tagEditor, editor, splitEditor, nicknameEditor, bodyEditor, purgeEditor, confirmBox]) {
+  for (const dialog of [logDialog, tagEditor, editor, splitEditor, nicknameEditor, bodyEditor, logImport, purgeEditor, confirmBox]) {
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
@@ -4217,6 +4337,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") {
       commitPendingUndo(); // the app may be closed while hidden, so save any pending delete now
+      syncIfWaiting(); // and back up anything not sent yet, rather than waiting out the delay
       return;
     }
     // "Moved today" may have become yesterday while the app was in the background.

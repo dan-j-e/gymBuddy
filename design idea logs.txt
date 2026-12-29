@@ -1,0 +1,86 @@
+so, my mates and i have different splits. we dont all do push pull legs. so when opening the link the first 
+time i want them to enter how many splits they do.
+3 = push pull legs
+2 = upper lower
+1 = all body
+custom: let user pick how many bubbles and name them all.
+
+then, once each split has been named, within each split section, add a little settings row/button to let the 
+user add or change the names of their excercises.
+
+if an excercise exists in all X sections (such as treadmill), its data should be stored in the same location.
+to avoid any mismatches between TREADMILL, Treadmill and treadmill, everything will be in caps.
+
+then, i also want to think about how we will store data for each user. tonight, id lik 3-5 people testing it,
+theyre all my friends. all theyll need to do is enter their nickname - ie "Dano" and then everything they log
+should be tied to that user only.
+
+i am happy to get this ready for a git push today too so i can share this with my friends
+---------------------
+this is the UI id like
+https://dribbble.com/shots/26787072-AI-Powered-Mobile-App-for-Restaurant-Operations?utm_source=Clipboard_Shot&utm_campaign=Tubik&utm_content=AI-Powered%20Mobile%20App%20for%20Restaurant%20Operations&utm_medium=Social_Share&utm_source=Clipboard_Shot&utm_campaign=Tubik&utm_content=AI-Powered%20Mobile%20App%20for%20Restaurant%20Operations&utm_medium=Social_Share
+kind of like a banking app
+----------------------
+iyvin feedback - below
+once you set up your splits, you cant edit them
+allow user to reaarange order of excercises within the split
+cannot view/edit whatyouve logged so far
+reps then weight or weight then reps - let user change the order
+once the blank split is made, its not clear how to add excercises
+let user enter how many splits, not force feed them options
+some ecercise are done with body weight (0kg) so let weight not need an input
+----------------------- 10/11/2026 -----v
+for rep variation - add notes when logging (optional)
+progress tab is nothing really
+- maybe some benchmarks? a section for PBs?
+- allow multiple weight entries in a day - on the chart use the avg weight as the daily weight in the chart
+- monthly fitness test function - tell user to check their benchmarks/baselines
+allow drag to reorganise excercise
+import/export data
+progress chart for individual excercises - maybe when you click history for each excercise
+repeat button when you click an excercise
+start/end workout button - give a summary window of what you accomplished. in the summary, maybe order list of excercises in case users switches back and forth betweene excercises but wants to know their order.
+reconsider the order of sets logged. just do by most recent. only show best in progress section
+* start thinking about laptop/web version and what the holds.....
+
+** DO A FULL BUG SWEEP **
+weight graph has disappeared
+
+- i do still get the glitch when i switch input boxes the underlying background layer still twitches.
+
+* add height or custom units for excercises
+*- ie box jumps, skipping 
+* workout summary so far instead of end workout
+* add variation tags to excecises so they still count as the main excercise, but only compared to eachother in the same tag
+* add excercise should be a dotted box in the tabs, not in settings. took me too long to find yesterday.
+* i have a added a UI i would like to see
+
+----------------------- 24/11/2026 -----v
+1. add excercises to completed workouts.
+2. add emoji friendly mode that can be toggled in settings
+3. add a start workout page so that users always remember to begin workouts before logging
+4. remind users to end workout our auto end workout if no sets have been recorded in 60 mins since last excercise 
+5. When 2+ tags, can't add any more, they take up too much space and not scrollable
+6. Settings for certain exercises
+    -- seat height
+    -- angle
+    -- width etc.
+
+----------------------- 4/12/2026 -----v
+* allow multiple tags and retro fit to allow adding multiple tags to previously logged excercises
+* add notes to each excercise if a user wants it
+* daily volume does not show much
+	- laptop view will have more data
+	- summaries of splits - what’s in em, how they’re progressing 
+* keep personal weight lol
+* monthly fitness test - max pushups or max chin ups etc
+
+-------------- 29/12/2026--------v
+need a full overhaul, its too complex now and i dont enjoy it
+need to able to archive things
+reduce UI back to absolute basics - the absolute bones of a UI
+drop the icon, should just be the letters "gym"
+we need a landing page that only shows: workout or progress. then a small row at the bottom for settings.
+workout takes us to the splits.
+if one day i want to reset my workout, i want a full archive button that just moves all my logged workouts, splits, excercises into an archive - essentially a hidden folder.
+this archive should then be able to be accessed via settings or progress - whichever makes more sense
