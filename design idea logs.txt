@@ -84,3 +84,8 @@ we need a landing page that only shows: workout or progress. then a small row at
 workout takes us to the splits.
 if one day i want to reset my workout, i want a full archive button that just moves all my logged workouts, splits, excercises into an archive - essentially a hidden folder.
 this archive should then be able to be accessed via settings or progress - whichever makes more sense
+
+----------------- 1/1/2027 -------------v
+export workouts as text - ie when finishing, a copy-workout-clipboard button
+also, can it be integraetd with garmin connect app?
+change name to "gym", app icon is just the letter G in futura bold italic

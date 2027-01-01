@@ -1,6 +1,6 @@
 {
-  "name": "Gym Buddy",
-  "short_name": "Gym Buddy",
+  "name": "gym",
+  "short_name": "gym",
   "description": "Log your sets and track your progress.",
   "start_url": "./",
   "scope": "./",

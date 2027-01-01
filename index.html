@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gym Buddy</title>
+<title>gym</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gym Buddy">
+<meta name="apple-mobile-web-app-title" content="gym">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   * { box-sizing: border-box; margin: 0; }
@@ -947,6 +947,7 @@
   <div class="bottom-bar">
     <button id="summary-back" class="back" data-go="" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
     <button id="finish-workout" class="primary" hidden>Finish workout</button>
+    <button id="copy-workout" class="wide-pill" hidden>Copy workout</button>
   </div>
 </main>
 
@@ -2063,7 +2064,12 @@
   // The running workout so far (with Finish), or else the most recent finished one:
   // how long, how much, and each exercise in the order it was first done.
   // "#summary/<id>" shows one past workout, opened from Past workouts, and goes back there.
+  // A finished workout as plain text, for pasting into a note or a message.
+  let summaryText = "";
+
   function renderSummary(data, pastId = "") {
+    summaryText = "";
+    document.getElementById("copy-workout").hidden = true;
     const past = pastId ? (data.workouts || []).find((workout) => workout.id === pastId) : null;
     if (pastId && !past) {
       document.getElementById("summary-title").textContent = "Workout not found";
@@ -2099,13 +2105,19 @@
     const parts = [workoutLength(workout.start, workout.end), `${sets.length} ${sets.length === 1 ? "set" : "sets"}`];
     if (kg) parts.push(`${kg.toLocaleString()} kg moved`);
     document.getElementById("summary-stats").textContent = parts.join(" · ");
+    const setLines = (exerciseSets) => exerciseSets.map((set) => `${set.tag ? `${set.tag} · ` : ""}${describeSet(set)}`).join("\n");
+    if (!active) {
+      const blocks = [...groups].map(([name, exerciseSets], i) => `${i + 1}. ${name}\n${setLines(exerciseSets)}`);
+      summaryText = `Workout · ${workoutDay(workout)}\n${parts.join(" · ")}\n\n${blocks.join("\n\n")}`;
+      document.getElementById("copy-workout").hidden = false;
+    }
     list.replaceChildren(...[...groups].map(([name, exerciseSets], i) => {
       const item = document.createElement("div");
       item.className = "summary-item";
       const heading = document.createElement("h2");
       heading.textContent = `${i + 1}. ${name}`;
       const detail = document.createElement("p");
-      detail.textContent = exerciseSets.map((set) => `${set.tag ? `${set.tag} · ` : ""}${describeSet(set)}`).join("\n");
+      detail.textContent = setLines(exerciseSets);
       detail.style.whiteSpace = "pre-line";
       item.append(heading, detail);
       return item;
@@ -2333,6 +2345,30 @@
   document.getElementById("workout-button").addEventListener("click", workoutButtonTapped);
   document.getElementById("workout-status").addEventListener("click", workoutStatusTapped);
   document.getElementById("finish-workout").addEventListener("click", finishWorkout);
+  document.getElementById("copy-workout").addEventListener("click", async () => {
+    if (await copyText(summaryText)) showToast("Workout copied");
+    else showToast("Couldn't copy. Try again.");
+  });
+
+  // The clipboard API only works over https (and localhost), so plain-http phone testing falls
+  // back to the older select-and-copy way.
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const box = document.createElement("textarea");
+      box.value = text;
+      box.setAttribute("readonly", "");
+      box.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.append(box);
+      box.select();
+      box.setSelectionRange(0, text.length); // iPhones need the range as well
+      const copied = document.execCommand("copy");
+      box.remove();
+      return copied;
+    }
+  }
   setInterval(() => {
     if (!document.getElementById("landing").hidden || !document.getElementById("splits-screen").hidden) renderWorkoutButton();
     if (!document.getElementById("summary").hidden && loadData().activeWorkout) renderSummary(loadData());
@@ -3688,7 +3724,7 @@
     const data = loadData();
     const name = cleanName(data.nickname || "me").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "me";
     const payload = { app: "gym-buddy", format: 2, exportedAt: new Date().toISOString(), data };
-    return new File([JSON.stringify(payload, null, 2)], `gym-buddy-${name}-${todayLocal()}.json`, { type: "application/json" });
+    return new File([JSON.stringify(payload, null, 2)], `gym-${name}-${todayLocal()}.json`, { type: "application/json" });
   }
 
   // Phones get the share sheet (Save to Files, AirDrop, Messages), because an installed iPhone
@@ -3697,7 +3733,7 @@
     const file = backupFile();
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: "Gym Buddy backup" });
+        await navigator.share({ files: [file], title: "gym backup" });
         return;
       } catch (error) {
         if (error.name === "AbortError") return; // closed the share sheet
@@ -3733,7 +3769,7 @@
       backup = parsed.app === "gym-buddy" ? parsed.data : parsed;
       if (!backup || typeof backup.sets !== "object" || !Array.isArray(backup.cardio)) throw new Error("Not a backup");
     } catch {
-      askConfirm("That file isn't a Gym Buddy backup.", { alertOnly: true });
+      askConfirm("That file isn't a gym backup.", { alertOnly: true });
       return;
     }
 
@@ -4260,7 +4296,7 @@
     installHint.hidden = !wanted;
     installGo.hidden = !installPrompt;
     installText.textContent = installPrompt
-      ? "Install Gym Buddy for quick access. Your logs stay safe under your nickname."
+      ? "Install gym for quick access. Your logs stay safe under your nickname."
       : "Add to your home screen: tap Share, then Add to Home Screen. Then enter this nickname there.";
   }
 
